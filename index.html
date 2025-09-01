@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gender Prediction App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 80px;
+      background: #f5f7fa;
+    }
+    .card {
+      display: inline-block;
+      padding: 30px;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 400px;
+    }
+    input {
+      width: 80%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Gender Prediction</h2>
+    <input type="text" id="nameInput" placeholder="Enter a name">
+    <br>
+    <button onclick="predict()">Predict</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    async function predict() {
+      const name = document.getElementById("nameInput").value;
+      const resultDiv = document.getElementById("result");
+
+      if (!name) {
+        resultDiv.innerText = "⚠️ Please enter a name.";
+        return;
+      }
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ name })
+        });
+
+        const data = await response.json();
+        resultDiv.innerHTML = `👤 ${data.name}<br>Gender: <b>${data.gender}</b><br>Confidence: ${(data.confidence * 100).toFixed(1)}%`;
+      } catch (error) {
+        resultDiv.innerText = "❌ Error: Could not connect to API.";
+      }
+    }
+  </script>
+</body>
+</html>
